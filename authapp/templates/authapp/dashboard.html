@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@3.9.0/dist/full.css" rel="stylesheet" />
+</head>
+<body class="min-h-screen bg-gray-950 text-white flex flex-col">
+
+  <!-- Header -->
+  <div class="flex justify-between items-center px-6 py-4 bg-gray-800 shadow">
+    <h2 class="text-xl font-semibold">Welcome, {{ user.username }} 👋</h2>
+    <div class="space-x-2">
+      <a href="{% url 'export_chat' %}" class="btn btn-sm">Export</a>
+      <a href="{% url 'logout' %}" class="btn btn-error btn-sm">Logout</a>
+    </div>
+  </div>
+
+  <!-- Main Layout -->
+  <div class="flex flex-1">
+
+    <!-- Sidebar -->
+    <div class="w-1/4 bg-gray-800 p-4 border-r border-gray-700 overflow-y-auto">
+      <!-- New Chat Button -->
+      <div class="mb-4">
+        <a href="{% url 'new_chat' %}" class="btn btn-sm btn-accent w-full text-center">+ New Chat</a>
+      </div>
+
+      <h2 class="text-lg font-bold mb-4">Past Chats</h2>
+      <ul>
+        {% for conv in conversations %}
+        <li class="mb-3 flex justify-between items-center">
+          <!-- Chat Title -->
+          <a href="?conversation_id={{ conv.id }}"
+             class="text-sm truncate w-3/4 {% if selected_conversation and selected_conversation.id == conv.id %}text-yellow-400{% else %}text-blue-400{% endif %} hover:underline">
+            {{ conv.title }}
+          </a>
+
+          <!-- Delete Button -->
+          <form action="{% url 'delete_chat' conv.id %}" method="post" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="text-red-500 hover:text-red-700 ml-2">🗑️</button>
+          </form>
+        </li>
+        {% empty %}
+        <p class="text-gray-400 text-sm">No chats yet.</p>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <!-- Chat Area -->
+    <div class="flex-1 flex flex-col relative">
+      <div class="flex-1 overflow-y-auto p-6 mb-20" id="chat-box">
+        {% if messages_list %}
+          {% for msg in messages_list %}
+            <div class="mb-4">
+              {% if msg.role == 'user' %}
+                <p class="bg-blue-500 inline-block px-3 py-2 rounded-lg mb-1">You: {{ msg.content }}</p>
+              {% else %}
+                <p class="bg-gray-700 inline-block px-3 py-2 rounded-lg">Bot: {{ msg.content }}</p>
+              {% endif %}
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-gray-400">Start a conversation...</p>
+        {% endif %}
+      </div>
+
+      <!-- Input Form -->
+      <form method="POST" action="{% url 'ask_gpt' %}" class="absolute bottom-0 left-0 right-0 p-4 bg-gray-800 flex">
+        {% csrf_token %}
+        <input type="hidden" name="conversation_id" value="{{ selected_conversation.id|default:'' }}">
+        <input name="question" placeholder="Type your message..." required
+               class="flex-1 p-2 rounded-l-lg bg-gray-700 border border-gray-600 text-white outline-none">
+        <button type="submit" class="bg-pink-500 px-4 rounded-r-lg hover:bg-pink-600">Send</button>
+      </form>
+    </div>
+
+  </div>
+</body>
+</html>

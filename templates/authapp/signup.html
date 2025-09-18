@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sign Up</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@3.9.0/dist/full.css" rel="stylesheet" />
+</head>
+<body class="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 to-black">
+  <div class="glass max-w-sm w-full p-8 rounded-2xl shadow-xl">
+    <h2 class="text-3xl font-bold text-center mb-6 text-white">Sign Up</h2>
+    <form id="signupForm" method="POST" class="space-y-4" novalidate>
+      {% csrf_token %}
+      <input type="text" name="username" placeholder="Username" 
+             class="input input-bordered w-full bg-white/10 text-white placeholder-white/70" />
+      <span id="usernameError" class="text-red-500 text-sm hidden">Enter your name</span>
+      
+      <input type="email" name="email" placeholder="Email" 
+             class="input input-bordered w-full bg-white/10 text-white placeholder-white/70" />
+      <span id="emailError" class="text-red-500 text-sm hidden">Enter a valid email</span>
+      
+      <input type="password" name="password" placeholder="Password" 
+             class="input input-bordered w-full bg-white/10 text-white placeholder-white/70" />
+      <span id="passwordError" class="text-red-500 text-sm hidden">Password must be at least 8 characters</span>
+      
+      <button type="submit" class="btn btn-accent w-full mt-4">Sign Up</button>
+    </form>
+    <p class="text-sm text-center text-gray-300 mt-4">Already have an account?
+      <a href="{% url 'login' %}" class="text-blue-400 hover:underline">Login</a>
+    </p>
+  </div>
+
+  <script>
+    document.getElementById('signupForm').addEventListener('submit', function(e){
+      let valid = true;
+
+      const username = document.querySelector('input[name="username"]').value.trim();
+      const email = document.querySelector('input[name="email"]').value.trim();
+      const password = document.querySelector('input[name="password"]').value;
+
+      const usernameError = document.getElementById('usernameError');
+      const emailError = document.getElementById('emailError');
+      const passwordError = document.getElementById('passwordError');
+
+      // Username validation
+      if(username === ""){
+        usernameError.classList.remove('hidden');
+        valid = false;
+      } else {
+        usernameError.classList.add('hidden');
+      }
+
+      // Email validation (simple regex)
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if(!emailRegex.test(email)){
+        emailError.classList.remove('hidden');
+        valid = false;
+      } else {
+        emailError.classList.add('hidden');
+      }
+
+      // Password validation
+      if(password.length < 8){
+        passwordError.classList.remove('hidden');
+        valid = false;
+      } else {
+        passwordError.classList.add('hidden');
+      }
+
+      if(!valid) {
+        e.preventDefault();
+      }
+      // else allow form submit (redirect handled server-side)
+    });
+  </script>
+</body>
+</html>
